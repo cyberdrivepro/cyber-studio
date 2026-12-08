@@ -78,10 +78,13 @@ def allowed(u: Update) -> bool:
 async def reply(u: Update, text: str):
     ans = await think(u.effective_user.id, text)
     await u.message.reply_text(ans)
-    p = await speak(ans)
-    with open(p, "rb") as f:
-        await u.message.reply_voice(f)
-    os.remove(p)
+    try:
+        p = await speak(ans)
+        with open(p, "rb") as f:
+            await u.message.reply_voice(f)
+        os.remove(p)
+    except Exception as e:
+        logging.warning("tts failed: %s", e)
 
 async def on_voice(u: Update, c: ContextTypes.DEFAULT_TYPE):
     if not allowed(u): return
